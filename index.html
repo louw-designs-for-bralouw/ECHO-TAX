@@ -1,319 +1,316 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Randomized 200+ Question Trivia</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Echo Tax</title>
   <style>
-    :root {
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --correct: #10b981;
-      --correct-bg: #d1fae5;
-      --incorrect: #ef4444;
-      --incorrect-bg: #fee2e2;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-    }
-
-    .quiz-container {
-      background: var(--card);
-      max-width: 650px;
-      width: 100%;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-      padding: 30px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid var(--bg);
-      padding-bottom: 15px;
-      margin-bottom: 20px;
-    }
-
-    .badge {
-      background: #e0e7ff;
-      color: var(--primary);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .progress {
-      font-size: 0.9rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    h2 {
-      font-size: 1.25rem;
-      margin-top: 0;
-      line-height: 1.4;
-    }
-
-    .options {
+      background: #070b10;
+      color: #e6edf3;
+      font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
       gap: 10px;
-      margin: 20px 0;
     }
-
-    button.option-btn {
-      background: var(--card);
-      border: 2px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 14px 16px;
-      text-align: left;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      color: var(--text);
+    canvas {
+      border: 1px solid #1f2d3d;
+      border-radius: 10px;
+      background: #0b121a;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      cursor: crosshair;
     }
-
-    button.option-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: #f8fafc;
-    }
-
-    button.option-btn.correct {
-      border-color: var(--correct);
-      background: var(--correct-bg);
-      color: #065f46;
-      font-weight: 600;
-    }
-
-    button.option-btn.incorrect {
-      border-color: var(--incorrect);
-      background: var(--incorrect-bg);
-      color: #991b1b;
-    }
-
-    button.option-btn:disabled {
-      cursor: default;
-    }
-
-    .feedback {
-      padding: 15px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      display: none;
-    }
-
-    .feedback.correct {
-      background: var(--correct-bg);
-      color: #065f46;
-      border-left: 4px solid var(--correct);
-    }
-
-    .feedback.incorrect {
-      background: var(--incorrect-bg);
-      color: #991b1b;
-      border-left: 4px solid var(--incorrect);
-    }
-
-    .hint-box {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 12px 15px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      margin-bottom: 20px;
-      display: none;
-    }
-
-    .controls {
+    .hud {
+      width: 900px;
+      max-width: 95vw;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 20px;
+      font-size: 14px;
+      color: #9fb3c8;
     }
-
-    .btn {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid #d1d5db;
-    }
-
-    .btn-secondary:hover {
-      background: #f3f4f6;
-      color: var(--text);
-    }
-
-    .results {
-      text-align: center;
-      display: none;
-    }
-
-    .score-circle {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: #e0e7ff;
-      color: var(--primary);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 2rem;
-      font-weight: bold;
-      margin: 20px auto;
-    }
-
-    .pool-info {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 20px;
-    }
+    .hud strong { color: #f8fafc; }
+    .controls { font-size: 12px; color: #7b90a6; }
   </style>
 </head>
 <body>
-
-<div class="quiz-container">
-  <div id="quiz-screen">
-    <div class="header">
-      <span class="badge" id="topic-badge">Topic</span>
-      <span class="progress" id="progress-text">Question 1 of 20</span>
-    </div>
-
-    <h2 id="question-text">Loading question...</h2>
-
-    <div class="options" id="options-container"></div>
-
-    <div class="hint-box" id="hint-box"></div>
-    <div class="feedback" id="feedback-box"></div>
-
-    <div class="controls">
-      <button class="btn btn-secondary" id="hint-btn" onclick="showHint()">Show Hint</button>
-      <button class="btn" id="next-btn" onclick="nextQuestion()" style="display: none;">Next Question</button>
-    </div>
-    <div class="pool-info" id="pool-info"></div>
+  <div class="hud">
+    <div>Saved: <strong id="saved">0 / 5</strong></div>
+    <div>Quiet: <strong id="quiet">100%</strong></div>
+    <div>Echoes Used: <strong id="echoes">0</strong></div>
+    <div id="status"><strong>Active</strong></div>
+  </div>
+  <canvas id="game" width="900" height="460"></canvas>
+  <div class="controls">
+    Move: <strong>WASD / Arrows</strong> &nbsp;|&nbsp;
+    Echo Pulse: <strong>Space / Click</strong> &nbsp;|&nbsp;
+    Clang Bell: <strong>E / Right Click</strong> &nbsp;|&nbsp;
+    Restart: <strong>R</strong>
   </div>
 
-  <div class="results" id="results-screen">
-    <h2>Quiz Complete!</h2>
-    <div class="score-circle" id="final-score">0/20</div>
-    <p id="score-message" style="color: var(--muted); margin-bottom: 25px;"></p>
-    <button class="btn" onclick="startNewQuiz()">Play Again (New Random Set)</button>
-  </div>
-</div>
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
 
-<script>
-  // Fisher-Yates Shuffle
-  function shuffle(array) {
-    const arr = [...array];
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
+    const savedEl = document.getElementById("saved");
+    const quietEl = document.getElementById("quiet");
+    const echoesEl = document.getElementById("echoes");
+    const statusEl = document.getElementById("status");
 
-  // Helper to generate multiple-choice objects from a list of pairs
-  function generateFromPairs(topic, templateFn, hintFn, pairs) {
-    return pairs.map(([item, answer]) => {
-      const otherAnswers = pairs
-        .filter(([otherItem]) => otherItem !== item)
-        .map(([, otherAns]) => otherAns);
-      
-      const distractors = shuffle(otherAnswers).slice(0, 3);
-      const options = shuffle([
-        { text: answer, correct: true, reason: `Correct! The answer is ${answer}.` },
-        ...distractors.map(d => ({
-          text: d,
-          correct: false,
-          reason: `Incorrect. The right answer is ${answer}.`
-        }))
-      ]);
+    const BRIDGE_TOP = 110;
+    const BRIDGE_BOTTOM = 350;
+    const SAFE_X = 790;
+    const TARGET_SAVED = 5;
 
-      return {
-        topic,
-        question: templateFn(item),
-        hint: hintFn(item, answer),
-        options
+    let keys = {};
+    let state;
+
+    function resetGame() {
+      state = {
+        over: false,
+        won: false,
+        msg: "",
+        quiet: 100,
+        saved: 0,
+        echoCount: 0,
+        echoCooldown: 0,
+        bellCooldown: 0,
+        player: { x: 110, y: 230, r: 13, speed: 195 },
+        reaper: { x: 40, y: 230, r: 18, speed: 58, rageTimer: 0 },
+        waves: [],
+        stalkers: [],
+        bearers: [],
+        particles: []
       };
+
+      for (let i = 0; i < 6; i++) {
+        state.stalkers.push({
+          x: 260 + i * 95 + (Math.random() * 30 - 15),
+          y: BRIDGE_TOP + 30 + Math.random() * (BRIDGE_BOTTOM - BRIDGE_TOP - 60),
+          vx: (Math.random() > 0.5 ? 1 : -1) * (35 + Math.random() * 25),
+          vy: (Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 20),
+          r: 12,
+          revealTimer: 0,
+          stunTimer: 0
+        });
+      }
+
+      spawnBearer();
+      updateHud();
+    }
+
+    function spawnBearer() {
+      if (state.saved >= TARGET_SAVED) return;
+      state.bearers.push({
+        x: 165 + Math.random() * 140,
+        y: BRIDGE_TOP + 40 + Math.random() * (BRIDGE_BOTTOM - BRIDGE_TOP - 80),
+        r: 10,
+        following: false
+      });
+    }
+
+    function emitEcho(x, y) {
+      if (state.over || state.echoCooldown > 0 || state.quiet <= 2) return;
+      state.echoCooldown = 0.45;
+      state.quiet = Math.max(0, state.quiet - 7);
+      state.echoCount += 1;
+
+      state.waves.push({
+        x, y,
+        radius: 10,
+        maxRadius: 310,
+        speed: 440,
+        alpha: 0.9,
+        color: "#5eead4"
+      });
+
+      // Pull reaper toward the sound
+      const angle = Math.atan2(y - state.reaper.y, x - state.reaper.x);
+      state.reaper.x += Math.cos(angle) * 28;
+      state.reaper.y += Math.sin(angle) * 28;
+      state.reaper.rageTimer = 1.6;
+    }
+
+    function clangBell() {
+      if (state.over || state.bellCooldown > 0 || state.quiet <= 12) return;
+      state.bellCooldown = 1.5;
+      state.quiet = Math.max(0, state.quiet - 16);
+      state.echoCount += 1;
+
+      state.waves.push({
+        x: state.player.x,
+        y: state.player.y,
+        radius: 14,
+        maxRadius: 230,
+        speed: 520,
+        alpha: 1,
+        color: "#fbbf24"
+      });
+
+      for (const s of state.stalkers) {
+        const d = Math.hypot(s.x - state.player.x, s.y - state.player.y);
+        if (d < 220) {
+          s.stunTimer = 2.2;
+          s.revealTimer = 3.0;
+        }
+      }
+      state.reaper.rageTimer = 2.5;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === " ") {
+        e.preventDefault();
+        emitEcho(state.player.x, state.player.y);
+      } else if (k === "e") {
+        clangBell();
+      } else if (k === "r") {
+        resetGame();
+      }
     });
-  }
 
-  // 1. World Capitals Dataset (60 items)
-  const capitalsData = [
-    ["Australia", "Canberra"], ["Japan", "Tokyo"], ["Canada", "Ottawa"], ["Brazil", "Brasília"],
-    ["South Korea", "Seoul"], ["Egypt", "Cairo"], ["Argentina", "Buenos Aires"], ["Thailand", "Bangkok"],
-    ["New Zealand", "Wellington"], ["Sweden", "Stockholm"], ["Norway", "Oslo"], ["Finland", "Helsinki"],
-    ["Switzerland", "Bern"], ["Netherlands", "Amsterdam"], ["Belgium", "Brussels"], ["Austria", "Vienna"],
-    ["Poland", "Warsaw"], ["Greece", "Athens"], ["Turkey", "Ankara"], ["India", "New Delhi"],
-    ["China", "Beijing"], ["Indonesia", "Jakarta"], ["Vietnam", "Hanoi"], ["Philippines", "Manila"],
-    ["Malaysia", "Kuala Lumpur"], ["Singapore", "Singapore"], ["Nigeria", "Abuja"], ["Kenya", "Nairobi"],
-    ["Morocco", "Rabat"], ["South Africa", "Pretoria"], ["Peru", "Lima"], ["Chile", "Santiago"],
-    ["Colombia", "Bogotá"], ["Mexico", "Mexico City"], ["Spain", "Madrid"], ["Portugal", "Lisbon"],
-    ["Italy", "Rome"], ["Germany", "Berlin"], ["France", "Paris"], ["United Kingdom", "London"],
-    ["Ireland", "Dublin"], ["Iceland", "Reykjavík"], ["Denmark", "Copenhagen"], ["Czech Republic", "Prague"],
-    ["Hungary", "Budapest"], ["Romania", "Bucharest"], ["Ukraine", "Kyiv"], ["Saudi Arabia", "Riyadh"],
-    ["United Arab Emirates", "Abu Dhabi"], ["Israel", "Jerusalem"], ["Pakistan", "Islamabad"], ["Bangladesh", "Dhaka"],
-    ["Nepal", "Kathmandu"], ["Sri Lanka", "Sri Jayawardenepura Kotte"], ["Cuba", "Havana"], ["Jamaica", "Kingston"],
-    ["Costa Rica", "San José"], ["Panama", "Panama City"], ["Venezuela", "Caracas"], ["Ecuador", "Quito"]
-  ];
+    window.addEventListener("keyup", (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
 
-  // 2. Chemical Elements Dataset (50 items)
-  const elementsData = [
-    ["Gold", "Au"], ["Silver", "Ag"], ["Iron", "Fe"], ["Sodium", "Na"], ["Potassium", "K"],
-    ["Lead", "Pb"], ["Mercury", "Hg"], ["Tin", "Sn"], ["Copper", "Cu"], ["Tungsten", "W"],
-    ["Oxygen", "O"], ["Hydrogen", "H"], ["Carbon", "C"], ["Nitrogen", "N"], ["Helium", "He"],
-    ["Neon", "Ne"], ["Argon", "Ar"], ["Krypton", "Kr"], ["Xenon", "Xe"], ["Radon", "Rn"],
-    ["Calcium", "Ca"], ["Magnesium", "Mg"], ["Aluminum", "Al"], ["Silicon", "Si"], ["Phosphorus", "P"],
-    ["Sulfur", "S"], ["Chlorine", "Cl"], ["Titanium", "Ti"], ["Chromium", "Cr"], ["Manganese", "Mn"],
-    ["Cobalt", "Co"], ["Nickel", "Ni"], ["Zinc", "Zn"], ["Bromine", "Br"], ["Iodine", "I"],
-    ["Barium", "Ba"], ["Platinum", "Pt"], ["Uranium", "U"], ["Plutonium", "Pu"], ["Radium", "Ra"],
-    ["Lithium", "Li"], ["Beryllium", "Be"], ["Boron", "B"], ["Fluorine", "F"], ["Scandium", "Sc"],
-    ["Vanadium", "V"], ["Gallium", "Ga"], ["Germanium", "Ge"], ["Arsenic", "As"], ["Selenium", "Se"]
-  ];
+    canvas.addEventListener("mousedown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+      if (e.button === 2) {
+        clangBell();
+      } else if (e.button === 0) {
+        emitEcho(mx, my);
+      }
+    });
 
-  // 3. Literature & Authors Dataset (40 items)
-  const booksData = [
-    ["1984", "George Orwell"], ["Pride and Prejudice", "Jane Austen"], ["Moby-Dick", "Herman Melville"],
-    ["The Great Gatsby", "F. Scott Fitzgerald"], ["To Kill a Mockingbird", "Harper Lee"],
-    ["Brave New World", "Aldous Huxley"], ["Fahrenheit 451", "Ray Bradbury"], ["Frankenstein", "Mary Shelley"],
-    ["Jane Eyre", "Charlotte Brontë"], ["Wuthering Heights", "Emily Brontë"], ["Dracula", "Bram Stoker"],
-    ["The Catcher in the Rye", "J.D. Salinger"], ["Lord of the Flies", "William Golding"],
-    ["The Hobbit", "J.R.R. Tolkien"], ["Dune", "Frank Herbert"], ["Slaughterhouse-Five", "Kurt Vonnegut"],
-    ["Crime and Punishment", "Fyodor Dostoevsky"], ["War and Peace", "Leo Tolstoy"],
-    ["Don Quixote", "Miguel de Cervantes"], ["The Odyssey", "Homer"], ["Hamlet", "William Shakespeare"],
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    function updateHud() {
+      savedEl.textContent = `${state.saved} / ${TARGET_SAVED}`;
+      quietEl.textContent = `${Math.ceil(state.quiet)}%`;
+      echoesEl.textContent = state.echoCount;
+      if (state.over) {
+        statusEl.innerHTML = state.won
+          ? '<strong style="color:#5eead4">Victory (R to replay)</strong>'
+          : `<strong style="color:#f87171">${state.msg} (R)</strong>`;
+      } else {
+        statusEl.innerHTML = '<strong style="color:#a7f3d0">Active</strong>';
+      }
+    }
+
+    function endGame(won, msg) {
+      state.over = true;
+      state.won = won;
+      state.msg = msg;
+      updateHud();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      if (state.over) return;
+
+      state.echoCooldown = Math.max(0, state.echoCooldown - dt);
+      state.bellCooldown = Math.max(0, state.bellCooldown - dt);
+      state.reaper.rageTimer = Math.max(0, state.reaper.rageTimer - dt);
+
+      // Slow natural Quiet recovery when not echoing
+      if (state.echoCooldown <= 0 && state.bellCooldown <= 0) {
+        state.quiet = Math.min(100, state.quiet + dt * 2.2);
+      }
+      if (state.quiet <= 0) {
+        endGame(false, "Your Quiet ran out");
+        return;
+      }
+
+      // Player movement
+      let dx = 0, dy = 0;
+      if (keys["w"] || keys["arrowup"]) dy -= 1;
+      if (keys["s"] || keys["arrowdown"]) dy += 1;
+      if (keys["a"] || keys["arrowleft"]) dx -= 1;
+      if (keys["d"] || keys["arrowright"]) dx += 1;
+      if (dx || dy) {
+        const len = Math.hypot(dx, dy);
+        state.player.x += (dx / len) * state.player.speed * dt;
+        state.player.y += (dy / len) * state.player.speed * dt;
+      }
+      state.player.x = Math.max(55, Math.min(SAFE_X + 35, state.player.x));
+      state.player.y = Math.max(BRIDGE_TOP + 12, Math.min(BRIDGE_BOTTOM - 12, state.player.y));
+
+      // Echo waves reveal stalkers
+      for (let i = state.waves.length - 1; i >= 0; i--) {
+        const w = state.waves[i];
+        w.radius += w.speed * dt;
+        w.alpha -= dt * 1.1;
+
+        for (const s of state.stalkers) {
+          const dist = Math.hypot(s.x - w.x, s.y - w.y);
+          if (Math.abs(dist - w.radius) < 22) {
+            s.revealTimer = 2.4;
+          }
+        }
+
+        if (w.radius >= w.maxRadius || w.alpha <= 0) {
+          state.waves.splice(i, 1);
+        }
+      }
+
+      // Stalkers patrol & hunt if close to player
+      for (const s of state.stalkers) {
+        s.revealTimer = Math.max(0, s.revealTimer - dt);
+        s.stunTimer = Math.max(0, s.stunTimer - dt);
+
+        if (s.stunTimer <= 0) {
+          const distToPlayer = Math.hypot(state.player.x - s.x, state.player.y - s.y);
+          if (distToPlayer < 135) {
+            const ang = Math.atan2(state.player.y - s.y, state.player.x - s.x);
+            s.x += Math.cos(ang) * 78 * dt;
+            s.y += Math.sin(ang) * 78 * dt;
+          } else {
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            if (s.x < 220 || s.x > SAFE_X - 30) s.vx *= -1;
+            if (s.y < BRIDGE_TOP + 16 || s.y > BRIDGE_BOTTOM - 16) s.vy *= -1;
+          }
+
+          if (distToPlayer < s.r + state.player.r - 2) {
+            endGame(false, "Caught by a Mire-Stalker");
+            return;
+          }
+        }
+      }
+
+      // Fog-Reaper advances relentlessly
+      const rSpeed = state.reaper.speed + (state.reaper.rageTimer > 0 ? 48 : 0);
+      const rAng = Math.atan2(state.player.y - state.reaper.y, state.player.x - state.reaper.x);
+      state.reaper.x += Math.cos(rAng) * rSpeed * dt;
+      state.reaper.y += Math.sin(rAng) * rSpeed * dt;
+
+      if (Math.hypot(state.reaper.x - state.player.x, state.reaper.y - state.player.y) < state.reaper.r + state.player.r - 3) {
+        endGame(false, "Claimed by the Fog-Reaper");
+        return;
+      }
+
+      // Lantern-bearers follow when approached & reach Safe Beacon
+      for (let i = state.bearers.length - 1; i >= 0; i--) {
+        const b = state.bearers[i];
+        const dPlayer = Math.hypot(state.player.x - b.x, state.player.y - b.y);
+        if (dPlayer < 48) b.following = true;
+
+        if (b.following) {
+          const ang = Math.atan2(state.player.y - b.y, state.player.x - b.x);
+          if (dPlayer > 26) {
+            b.x += Math.cos(ang) * 155 * dt;
